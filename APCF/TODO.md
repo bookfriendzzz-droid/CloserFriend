@@ -1,0 +1,1 @@
+# Remove dotenv dependency\n\n- [x] Step 1: Edit app.py to remove load_dotenv import and call\n- [x] Step 2: Optionally remove python-dotenv from requirements.txt\n- [x] Step 3: Test app startup (run python app.py)\n- [x] Step 4: Mark complete\n\n**No more dotenv dependency!**

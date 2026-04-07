@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Closer Friend — Find Your Person</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #c9a96e;
+      --accent2: #e8c98a;
+      --text: #e8e4dc;
+      --muted: #7a7a8a;
+      --glow: rgba(201, 169, 110, 0.15);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: all 0.4s ease;
+      background: linear-gradient(to bottom, rgba(10, 10, 15, 0.95), transparent);
+    }
+
+    nav.scrolled {
+      background: rgba(10, 10, 15, 0.97);
+      border-bottom-color: var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .logo span {
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent) !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 2px;
+      transition: all 0.3s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent) !important;
+      color: var(--bg) !important;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 8rem 3rem 4rem;
+    }
+
+    /* Radial glow background */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      right: -10%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(ellipse, rgba(201, 169, 110, 0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      line-height: 1.1;
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 420px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--glow);
+    }
+
+    .btn-primary:hover::after {
+      opacity: 0.1;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── HERO RIGHT — CARDS ── */
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeIn 1s 0.6s forwards;
+    }
+
+    .card-stack {
+      position: relative;
+      width: 280px;
+      height: 380px;
+    }
+
+    .person-card {
+      position: absolute;
+      width: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      transition: transform 0.4s ease;
+    }
+
+    .person-card:nth-child(1) {
+      top: 0;
+      left: 40px;
+      transform: rotate(-3deg);
+      z-index: 1;
+    }
+
+    .person-card:nth-child(2) {
+      top: 20px;
+      left: 0;
+      transform: rotate(2deg);
+      z-index: 2;
+      animation: floatCard 4s ease-in-out infinite;
+    }
+
+    .person-card:nth-child(3) {
+      top: 10px;
+      left: 80px;
+      transform: rotate(-1deg);
+      z-index: 0;
+    }
+
+    @keyframes floatCard {
+
+      0%,
+      100% {
+        transform: rotate(2deg) translateY(0);
+      }
+
+      50% {
+        transform: rotate(2deg) translateY(-8px);
+      }
+    }
+
+    .card-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface2);
+    }
+
+    /* Placeholder avatar */
+    .card-img-placeholder {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--surface2), var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    .card-body {
+      padding: 1rem;
+    }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .card-tag {
+      display: inline-block;
+      background: var(--glow);
+      border: 1px solid rgba(201, 169, 110, 0.3);
+      color: var(--accent);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── STATS BAR ── */
+    .stats {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 3rem;
+      display: flex;
+      justify-content: center;
+      gap: 6rem;
+      background: var(--surface);
+    }
+
+    .stat {
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards;
+    }
+
+    .stat:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .stat:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .stat:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: var(--accent);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .section {
+      padding: 6rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 3rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 400;
+      margin-bottom: 4rem;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .step {
+      background: var(--surface);
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .step:hover {
+      border-color: var(--accent);
+    }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .step:hover::before {
+      opacity: 1;
+    }
+
+    .step-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      transition: color 0.3s;
+    }
+
+    .step:hover .step-num {
+      color: var(--accent);
+    }
+
+    .step-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── FEATURED COMPANIONS ── */
+    .companions-section {
+      padding: 6rem 3rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .companions-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .companions-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+    }
+
+    .companions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .companion-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .companion-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .companion-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: linear-gradient(135deg, var(--surface2), var(--border));
+      font-size: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .companion-info {
+      padding: 1.5rem;
+    }
+
+    .companion-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .companion-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+    }
+
+    .companion-bio {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .companion-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .companion-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 1px;
+    }
+
+    .view-link {
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: gap 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .view-link:hover {
+      gap: 0.8rem;
+    }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      padding: 8rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(ellipse, rgba(201, 169, 110, 0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cta-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-section h2 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .cta-section p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto 3rem;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-section .btn-primary {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav {
+        padding: 1rem 1.5rem;
+      }
+
+      .nav-links {
+        gap: 1.2rem;
+      }
+
+      .hero {
+        padding: 7rem 1.5rem 3rem;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+
+      .hero-right {
+        display: none;
+      }
+
+      .stats {
+        gap: 2rem;
+        padding: 2rem 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .section {
+        padding: 4rem 1.5rem;
+      }
+
+      .steps {
+        grid-template-columns: 1fr;
+        gap: 1px;
+      }
+
+      .companions-section {
+        padding: 4rem 1.5rem;
+      }
+
+      .companions-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .companions-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 1.5rem;
+        text-align: center;
+      }
+
+      .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="/" class="logo">Closer <span>Friend</span></a>
+    <ul class="nav-links">
+      <li><a href="/companions">Companions</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/login">Login</a></li>
+      <li><a href="/signup" class="nav-cta">Join Us</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <span class="hero-tag">Find your person in your city</span>
+        <h1>Meet someone <em>real,</em> in your city</h1>
+        <p class="hero-desc">
+          Genuine companions for café meetups, evening walks,
+          events, and conversations. No swiping. No games. Just real connection.
+        </p>
+        <div class="hero-actions">
+          <a href="/companions" class="btn-primary">Browse Companions</a>
+          <a href="/signup" class="btn-ghost">Become a Companion</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="card-stack">
+          <div class="person-card">
+            <img class="card-img" src="/static/images/person1.jpg" alt="Ajay D."
+              onerror="this.outerHTML='<div class=\'card-img-placeholder\'>🧑</div>'" />
+            <div class="card-body">
+              <div class="card-name">Ajay D.</div>
+              <div class="card-meta">27 · Male · Lucknow</div>
+              <span class="card-tag">Café & Walks</span>
+            </div>
+          </div>
+          <div class="person-card">
+            <img class="card-img" src="/static/images/person2.jpg" alt="Anita S."
+              onerror="this.outerHTML='<div class=\'card-img-placeholder\'>🧑</div>'" />
+            <div class="card-body">
+              <div class="card-name">Anita S.</div>
+              <div class="card-meta">24 · Female · Kanpur</div>
+              <span class="card-tag">Deep Talks</span>
+            </div>
+          </div>
+          <div class="person-card">
+            <img class="card-img" src="/static/images/person3.jpg" alt="Shara S."
+              onerror="this.outerHTML='<div class=\'card-img-placeholder\'>🧑</div>'" />
+            <div class="card-body">
+              <div class="card-name">Shara S.</div>
+              <div class="card-meta">26 · Female · Delhi</div>
+              <span class="card-tag">Travel & Music</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">500+</span>
+      <span class="stat-label">Companions</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">20+</span>
+      <span class="stat-label">Cities</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">2K+</span>
+      <span class="stat-label">Meetups Done</span>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section">
+    <p class="section-label">How it works</p>
+    <h2 class="section-title">Simple as <em>three steps</em></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Browse Companions</div>
+        <p class="step-desc">Filter by city, gender, age and interests. Every profile is verified and approved by our
+          team.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Book a Meetup</div>
+        <p class="step-desc">Pick a date, time and location that works for you. Café, park, event — your choice.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Meet & Connect</div>
+        <p class="step-desc">Show up, be yourself, and enjoy genuine conversation with someone new in your city.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED COMPANIONS -->
+  <div class="companions-section">
+    <div class="companions-inner">
+      <div class="companions-header">
+        <div>
+          <p class="section-label">People you might like</p>
+          <h2 class="section-title" style="margin-bottom:0">Featured <em>Companions</em></h2>
+        </div>
+        <a href="/companions" class="view-link">View all companions →</a>
+      </div>
+
+<a href="/profile/1" class="companion-card">
+  <div class="companion-img">
+    <img src="{{ url_for('static', filename='images/person1.jpg') }}" 
+         alt="Ajay D." 
+         onerror="this.parentElement.innerHTML='🧑';" />
+  </div>
+  <div class="companion-info">
+    <div class="companion-name">Ajay Devganj</div>
+    <div class="companion-meta">27 · Male · Lucknow</div>
+    <p class="companion-bio">Friendly software engineer who loves late-night chai...</p>
+  </div>
+</a>
+
+<a href="/profile/2" class="companion-card">
+  <div class="companion-img">
+    <img src="{{ url_for('static', filename='images/person2.jpg') }}" 
+         alt="Anita S." 
+         onerror="this.parentElement.innerHTML='👩';" />
+  </div>
+  <div class="companion-info">
+    <div class="companion-name">Anita Singh</div>
+    <div class="companion-meta">24 · Female · Kanpur</div>
+    <p class="companion-bio">Book lover and psychology student...</p>
+  </div>
+</a>
+
+<a href="/profile/3" class="companion-card">
+  <div class="companion-img">
+    <img src="{{ url_for('static', filename='images/person3.jpg') }}" 
+         alt="Shara S." 
+         onerror="this.parentElement.innerHTML='👩‍🦱';" />
+  </div>
+  <div class="companion-info">
+    <div class="companion-name">Shara Sharma</div>
+    <div class="companion-meta">26 · Female · Delhi</div>
+    <p class="companion-bio">Traveller and music nerd...</p>
+  </div>
+</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to meet your <em>closer friend?</em></h2>
+    <p>Join hundreds of people already making real connections in their city. It's free to sign up.</p>
+    <a href="/signup" class="btn-primary">Get Started Free</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="/" class="footer-logo">Closer Friend</a>
+    <ul class="footer-links">
+      <li><a href="/companions">Companions</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/login">Login</a></li>
+      <li><a href="/signup">Signup</a></li>
+    </ul>
+    <span class="footer-copy">© 2025 Closer Friend</span>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+  </script>
+
+</body>
+
+</html>

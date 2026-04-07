@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Companions — Closer Friend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #c9a96e;
+      --accent2: #e8c98a;
+      --text: #e8e4dc;
+      --muted: #7a7a8a;
+      --glow: rgba(201, 169, 110, 0.15);
+      --danger: #e07070;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10,10,15,0.97);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+    .logo span { font-style: italic; color: var(--text); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+    .btn-join-nav {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.55rem 1.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .btn-join-nav:hover {
+      background: var(--accent2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--glow);
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 8rem 3rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .page-header-left {}
+
+    .page-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .page-label::after {
+      content: '';
+      width: 2.5rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .page-title em { font-style: italic; color: var(--accent); }
+
+    .result-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+    .result-count span { color: var(--accent); font-weight: 500; }
+
+    /* ── SEARCH + FILTER BAR ── */
+    .filter-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 3rem;
+      position: sticky;
+      top: 65px;
+      z-index: 50;
+    }
+
+    .filter-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 1rem 0.7rem 2.6rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 2rem 0.7rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 300;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.3s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a7a8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      min-width: 130px;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+
+    .btn-filter-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.7rem 1.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .btn-filter-clear:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 3rem 6rem;
+    }
+
+    /* ── COMPANION GRID ── */
+    .companions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .companion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: cardIn 0.5s forwards;
+    }
+
+    .companion-card:nth-child(1) { animation-delay: 0.05s; }
+    .companion-card:nth-child(2) { animation-delay: 0.1s; }
+    .companion-card:nth-child(3) { animation-delay: 0.15s; }
+    .companion-card:nth-child(4) { animation-delay: 0.2s; }
+    .companion-card:nth-child(5) { animation-delay: 0.25s; }
+    .companion-card:nth-child(6) { animation-delay: 0.3s; }
+    .companion-card:nth-child(n+7) { animation-delay: 0.35s; }
+
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .companion-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,169,110,0.1);
+    }
+
+    /* Image area */
+    .card-image {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--surface2) 0%, #0f0f1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .companion-card:hover .card-image img { transform: scale(1.04); }
+
+    .card-image-placeholder {
+      font-size: 5rem;
+      opacity: 0.6;
+    }
+
+    /* Gender badge */
+    .gender-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 1px;
+      font-weight: 500;
+    }
+    .gender-badge.male { background: rgba(100,150,255,0.15); border: 1px solid rgba(100,150,255,0.3); color: #8ab4f8; }
+    .gender-badge.female { background: rgba(255,150,200,0.15); border: 1px solid rgba(255,150,200,0.3); color: #f8b4d0; }
+    .gender-badge.other { background: rgba(180,150,255,0.15); border: 1px solid rgba(180,150,255,0.3); color: #c4b4f8; }
+
+    /* Verified badge */
+    .verified-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(201,169,110,0.15);
+      border: 1px solid rgba(201,169,110,0.4);
+      color: var(--accent);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 1.4rem 1.5rem 1rem;
+      flex: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .card-age {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 500;
+      background: var(--glow);
+      border: 1px solid rgba(201,169,110,0.2);
+      padding: 0.2rem 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .card-location {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .card-bio {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Card footer */
+    .card-footer {
+      display: flex;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    .btn-profile {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .btn-profile:hover { background: var(--surface2); color: var(--text); }
+
+    .btn-connect {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      padding: 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .btn-connect:hover { background: var(--accent); color: var(--bg); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      display: none;
+    }
+    .empty-state.visible { display: block; }
+
+    .empty-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.4;
+    }
+
+    .empty-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      margin-bottom: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 360px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── JOIN BANNER ── */
+    .join-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 2rem 2.5rem;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .join-banner-text h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin-bottom: 0.3rem;
+    }
+    .join-banner-text h3 em { font-style: italic; color: var(--accent); }
+
+    .join-banner-text p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.8rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 24px var(--glow); }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: none;
+    }
+    .loading.visible { display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .page-header { padding: 7rem 1.5rem 2rem; flex-direction: column; align-items: flex-start; }
+      .filter-bar { padding: 1rem 1.5rem; top: 60px; }
+      .filter-inner { gap: 0.7rem; }
+      .search-wrap { min-width: 100%; }
+      .filter-select { flex: 1; min-width: 0; }
+      .main { padding: 2rem 1.5rem 4rem; }
+      .companions-grid { grid-template-columns: 1fr; }
+      .join-banner { flex-direction: column; align-items: flex-start; }
+      footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="logo">Closer <span>Friend</span></a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="/about">About</a></li>
+        <li><a href="/login">Login</a></li>
+      </ul>
+      <a href="/signup" class="btn-join-nav">✦ Become a Companion</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <p class="page-label">Our people</p>
+      <h1 class="page-title">Browse <em>Companions</em></h1>
+      <p class="result-count">Showing <span id="count">{{ companions|length }}</span> companions</p>
+    </div>
+  </div>
+
+  <!-- SEARCH + FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-inner">
+
+      <!-- Name/keyword search -->
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          class="search-input"
+          id="searchName"
+          placeholder="Search by name…"
+          value="{{ request.args.get('name', '') }}"
+        />
+      </div>
+
+      <!-- Location -->
+      <div class="search-wrap" style="max-width:180px;">
+        <span class="search-icon">◎</span>
+        <input
+          type="text"
+          class="search-input"
+          id="searchLocation"
+          placeholder="City…"
+          value="{{ request.args.get('location', '') }}"
+        />
+      </div>
+
+      <!-- Gender -->
+      <select class="filter-select" id="filterGender">
+        <option value="">All Genders</option>
+        <option value="Male"   {% if request.args.get('gender')=='Male'   %}selected{% endif %}>Male</option>
+        <option value="Female" {% if request.args.get('gender')=='Female' %}selected{% endif %}>Female</option>
+        <option value="Other"  {% if request.args.get('gender')=='Other'  %}selected{% endif %}>Other</option>
+      </select>
+
+      <!-- Age range -->
+      <select class="filter-select" id="filterAge">
+        <option value="">Any Age</option>
+        <option value="18-22" {% if request.args.get('age')=='18-22' %}selected{% endif %}>18 – 22</option>
+        <option value="23-27" {% if request.args.get('age')=='23-27' %}selected{% endif %}>23 – 27</option>
+        <option value="28-32" {% if request.args.get('age')=='28-32' %}selected{% endif %}>28 – 32</option>
+        <option value="33-40" {% if request.args.get('age')=='33-40' %}selected{% endif %}>33 – 40</option>
+        <option value="40+"   {% if request.args.get('age')=='40+'   %}selected{% endif %}>40+</option>
+      </select>
+
+      <button class="btn-filter-clear" id="clearFilters">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- Join nudge banner -->
+    <div class="join-banner">
+      <div class="join-banner-text">
+        <h3>Want to become a <em>companion?</em></h3>
+        <p>Join our network and meet interesting people in your city. It's free to apply.</p>
+      </div>
+      <a href="/join" class="btn-primary">Apply Now →</a>
+    </div>
+
+    <!-- Loading indicator -->
+    <div class="loading" id="loading">Searching…</div>
+
+    <!-- Companions grid -->
+    <div class="companions-grid" id="companionsGrid">
+
+      {% for c in companions %}
+      <div class="companion-card"
+           data-name="{{ c.name | lower }}"
+           data-location="{{ c.location | lower }}"
+           data-gender="{{ c.gender }}"
+           data-age="{{ c.age }}">
+
+        <!-- Image -->
+        <div class="card-image">
+          {% if c.image %}
+            <img src="{{ url_for('static', filename='images/' + c.image) }}"
+                 alt="{{ c.name }}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="card-image-placeholder" style="display:none;">
+              {% if c.gender == 'Female' %}👩{% elif c.gender == 'Male' %}🧑{% else %}🧑{% endif %}
+            </div>
+          {% else %}
+            <div class="card-image-placeholder">
+              {% if c.gender == 'Female' %}👩{% elif c.gender == 'Male' %}🧑{% else %}🧑{% endif %}
+            </div>
+          {% endif %}
+
+          <!-- Gender badge -->
+          <span class="gender-badge {{ c.gender | lower }}">{{ c.gender }}</span>
+
+          <!-- Verified -->
+          {% if c.verified %}
+            <span class="verified-badge">✓ Verified</span>
+          {% endif %}
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">{{ c.name }}</div>
+            <span class="card-age">{{ c.age }}</span>
+          </div>
+
+          <div class="card-location">
+            <span>◎</span> {{ c.location }}
+          </div>
+
+          <p class="card-bio">{{ c.bio }}</p>
+
+          {% if c.interests %}
+          <div class="card-tags">
+            {% for interest in c.interests.split(',') %}
+              <span class="tag">{{ interest.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="card-footer">
+          <a href="/profile/{{ c.id }}" class="btn-profile">
+            View Profile
+          </a>
+          <a href="/booking/{{ c.id }}" class="btn-connect">
+            Connect →
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <!-- Rendered if no companions in DB yet -->
+      {% endfor %}
+
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">◎</div>
+      <h2 class="empty-title">No companions found</h2>
+      <p class="empty-desc">Try adjusting your filters or search terms. New companions join every week.</p>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="/" class="footer-logo">Closer Friend</a>
+    <ul class="footer-links">
+      <li><a href="/companions">Companions</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/login">Login</a></li>
+      <li><a href="/signup">Signup</a></li>
+    </ul>
+    <span class="footer-copy">© 2025 Closer Friend</span>
+  </footer>
+
+  <script>
+    // ── CLIENT-SIDE LIVE FILTER ──
+    const nameInput     = document.getElementById('searchName');
+    const locationInput = document.getElementById('searchLocation');
+    const genderSelect  = document.getElementById('filterGender');
+    const ageSelect     = document.getElementById('filterAge');
+    const grid          = document.getElementById('companionsGrid');
+    const emptyState    = document.getElementById('emptyState');
+    const countEl       = document.getElementById('count');
+    const clearBtn      = document.getElementById('clearFilters');
+
+    function parseAgeRange(range) {
+      if (!range) return null;
+      if (range === '40+') return [40, 999];
+      const [min, max] = range.split('-').map(Number);
+      return [min, max];
+    }
+
+    function filterCards() {
+      const name     = nameInput.value.toLowerCase().trim();
+      const location = locationInput.value.toLowerCase().trim();
+      const gender   = genderSelect.value;
+      const ageRange = parseAgeRange(ageSelect.value);
+
+      const cards = grid.querySelectorAll('.companion-card');
+      let visible = 0;
+
+      cards.forEach(card => {
+        const cName     = card.dataset.name     || '';
+        const cLocation = card.dataset.location || '';
+        const cGender   = card.dataset.gender   || '';
+        const cAge      = parseInt(card.dataset.age) || 0;
+
+        const matchName     = !name     || cName.includes(name);
+        const matchLocation = !location || cLocation.includes(location);
+        const matchGender   = !gender   || cGender === gender;
+        const matchAge      = !ageRange || (cAge >= ageRange[0] && cAge <= ageRange[1]);
+
+        const show = matchName && matchLocation && matchGender && matchAge;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      countEl.textContent = visible;
+      emptyState.classList.toggle('visible', visible === 0);
+    }
+
+    nameInput.addEventListener('input', filterCards);
+    locationInput.addEventListener('input', filterCards);
+    genderSelect.addEventListener('change', filterCards);
+    ageSelect.addEventListener('change', filterCards);
+
+    clearBtn.addEventListener('click', () => {
+      nameInput.value = '';
+      locationInput.value = '';
+      genderSelect.value = '';
+      ageSelect.value = '';
+      filterCards();
+    });
+
+    // Run on load in case URL params pre-filled inputs
+    filterCards();
+  </script>
+
+</body>
+</html>

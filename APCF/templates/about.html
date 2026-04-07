@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — Closer Friend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #c9a96e;
+      --accent2: #e8c98a;
+      --text: #e8e4dc;
+      --muted: #7a7a8a;
+      --glow: rgba(201,169,110,0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.1rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10,10,15,0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; color: var(--accent);
+      text-decoration: none;
+    }
+    .logo span { font-style: italic; color: var(--text); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.83rem; letter-spacing: 0.06em;
+      text-transform: uppercase; transition: color 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+    .nav-cta {
+      border: 1px solid var(--accent);
+      color: var(--accent) !important;
+      padding: 0.42rem 1.1rem;
+    }
+    .nav-cta:hover {
+      background: var(--accent) !important;
+      color: var(--bg) !important;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 80vh;
+      display: flex; align-items: center;
+      padding: 10rem 4rem 6rem;
+      position: relative; overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(201,169,110,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 22%;
+      width: 1px; height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--border), transparent);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto; width: 100%;
+      position: relative; z-index: 1;
+    }
+
+    .hero-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.8rem;
+      opacity: 0; animation: fadeUp 0.7s 0.1s forwards;
+    }
+    .hero-label::before {
+      content: '';
+      width: 2rem; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      font-weight: 400; line-height: 1.1;
+      max-width: 720px; margin-bottom: 2rem;
+      opacity: 0; animation: fadeUp 0.7s 0.25s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--accent); }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--muted);
+      line-height: 1.9;
+      max-width: 520px;
+      opacity: 0; animation: fadeUp 0.7s 0.4s forwards;
+    }
+
+    .hero-deco {
+      position: absolute; right: 4rem; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(8rem, 14vw, 14rem);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201,169,110,0.07);
+      line-height: 1; user-select: none;
+      opacity: 0; animation: fadeIn 1s 0.6s forwards;
+    }
+
+    /* ─── MOTO SECTION ─── */
+    .moto-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 7rem 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    .moto-section::before {
+      content: '';
+      position: absolute; top: -60px; left: -60px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,110,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .moto-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .moto-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .moto-tag::after {
+      content: '';
+      width: 2rem; height: 1px;
+      background: var(--accent);
+    }
+
+    .moto-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      font-weight: 400; line-height: 1.2;
+      margin-bottom: 1.8rem;
+    }
+    .moto-title em { font-style: italic; color: var(--accent); }
+
+    .moto-statement {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--accent2);
+      line-height: 1.5;
+      border-left: 2px solid var(--accent);
+      padding-left: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .moto-text p {
+      font-size: 0.97rem;
+      color: var(--muted);
+      line-height: 1.95;
+      margin-bottom: 1.1rem;
+    }
+    .moto-text p:last-child { margin-bottom: 0; }
+    .moto-text strong { color: var(--text); font-weight: 500; }
+
+    /* pillars */
+    .moto-pillars {
+      display: flex; flex-direction: column; gap: 1.4rem;
+    }
+
+    .pillar {
+      display: flex; gap: 1.2rem;
+      align-items: flex-start;
+      padding: 1.4rem 1.6rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .pillar:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+    .pillar::before {
+      content: '';
+      position: absolute; top: 0; left: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .pillar:hover::before { opacity: 1; }
+
+    .pillar-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+    .pillar-content h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.97rem; font-weight: 400;
+      margin-bottom: 0.3rem;
+      transition: color 0.3s;
+    }
+    .pillar:hover .pillar-content h4 { color: var(--accent); }
+    .pillar-content p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─── WHY SECTION ─── */
+    .why-section {
+      padding: 7rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .why-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-tag {
+      font-size: 0.72rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.7rem;
+      justify-content: center;
+    }
+    .section-tag::before, .section-tag::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: var(--border);
+      max-width: 60px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 400;
+    }
+    .section-title em { font-style: italic; color: var(--accent); }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .why-card {
+      background: var(--surface);
+      padding: 2.8rem 2rem;
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+    }
+    .why-card:hover { background: var(--surface2); }
+
+    .why-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .why-card:hover::after { opacity: 1; }
+
+    .why-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem; font-style: italic;
+      color: rgba(201,169,110,0.12);
+      line-height: 1; margin-bottom: 0.8rem;
+      display: block;
+    }
+
+    .why-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem; font-weight: 400;
+      margin-bottom: 0.6rem;
+      transition: color 0.3s;
+    }
+    .why-card:hover .why-title { color: var(--accent); }
+
+    .why-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* ─── MANIFESTO BAND ─── */
+    .manifesto-band {
+      background: var(--accent);
+      padding: 4rem 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    .manifesto-band::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(0,0,0,0.04) 40px,
+        rgba(0,0,0,0.04) 41px
+      );
+      pointer-events: none;
+    }
+
+    .manifesto-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .manifesto-inner blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-style: italic;
+      color: var(--bg);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .manifesto-inner cite {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(10,10,15,0.55);
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: flex;
+      max-width: 1100px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-block {
+      flex: 1;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative;
+      transition: background 0.3s;
+    }
+    .stat-block:last-child { border-right: none; }
+    .stat-block:hover { background: var(--surface); }
+
+    .stat-block::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .stat-block:hover::before { opacity: 1; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem; font-style: italic;
+      color: var(--accent); display: block;
+      line-height: 1; margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.73rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── STORY ─── */
+    .story-section {
+      padding: 7rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .story-header { margin-bottom: 3.5rem; }
+
+    .story-tag {
+      font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .story-tag::before {
+      content: '';
+      width: 2rem; height: 1px;
+      background: var(--accent);
+    }
+
+    .timeline { position: relative; padding-left: 2rem; }
+
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), var(--border), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 3rem 2.5rem;
+      opacity: 0; animation: fadeUp 0.6s forwards;
+    }
+    .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.25s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.4s; }
+    .timeline-item:nth-child(4) { animation-delay: 0.55s; }
+
+    .timeline-dot {
+      position: absolute; left: -2rem; top: 5px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      transform: translateX(-50%);
+    }
+
+    .timeline-year {
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 400;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 520px;
+    }
+
+    /* ─── TEAM ─── */
+    .team-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 7rem 4rem;
+    }
+    .team-inner { max-width: 1100px; margin: 0 auto; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .team-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2.2rem 2rem;
+      text-align: center;
+      transition: all 0.35s;
+      position: relative; overflow: hidden;
+    }
+    .team-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .team-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .team-card:hover::before { opacity: 1; }
+
+    .team-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+      transition: border-color 0.3s;
+    }
+    .team-card:hover .team-avatar { border-color: var(--accent); }
+
+    .team-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; margin-bottom: 0.2rem;
+    }
+    .team-role {
+      font-size: 0.72rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+    .team-bio {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      padding: 8rem 4rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60vw; height: 60vw;
+      background: radial-gradient(ellipse, rgba(201,169,110,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 400; margin-bottom: 1.2rem;
+      position: relative; z-index: 1;
+    }
+    .cta-title em { font-style: italic; color: var(--accent); }
+    .cta-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 440px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.85;
+      position: relative; z-index: 1;
+    }
+
+    .btn-primary {
+      background: var(--accent); color: var(--bg); border: none;
+      padding: 0.9rem 2.4rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer;
+      transition: all 0.3s; display: inline-block;
+      position: relative; z-index: 1;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--glow);
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--accent);
+      text-decoration: none;
+    }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a {
+      font-size: 0.78rem; color: var(--muted);
+      text-decoration: none; letter-spacing: 0.06em;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-size: 0.75rem; color: var(--muted); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.2rem; }
+      .hero { padding: 8rem 1.5rem 4rem; }
+      .hero-deco { display: none; }
+      .moto-section, .team-section { padding: 4rem 1.5rem; }
+      .moto-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .why-section, .story-section { padding: 4rem 1.5rem; }
+      .why-grid { grid-template-columns: 1fr; }
+      .stats-row { flex-wrap: wrap; border: none; }
+      .stat-block { border: 1px solid var(--border); flex: 1 1 40%; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .cta-section { padding: 5rem 1.5rem; }
+      footer { flex-direction: column; gap: 1.2rem; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; }
+    }
+    @media (max-width: 600px) {
+      .team-grid { grid-template-columns: 1fr; }
+      .stat-block { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="logo">Closer <span>Friend</span></a>
+  <ul class="nav-links">
+    <li><a href="/companions">Companions</a></li>
+    <li><a href="/about" class="active">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/login">Login</a></li>
+    <li><a href="/signup" class="nav-cta">Join Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-label">About Closer Friend</p>
+    <h1 class="hero-title">
+      We exist because <em>loneliness</em><br>was never meant to be normal
+    </h1>
+    <p class="hero-desc">
+      Closer Friend was born from a simple truth: millions of people want genuine company but live in a world that makes it strangely hard to find. We are here to change that — one real meeting at a time.
+    </p>
+  </div>
+  <div class="hero-deco">CF</div>
+</section>
+
+<!-- MOTO SECTION -->
+<section class="moto-section">
+  <div class="moto-inner">
+    <div class="moto-text">
+      <p class="moto-tag">Our Motto</p>
+      <h2 class="moto-title">Real company.<br><em>No pretence.</em></h2>
+
+      <p class="moto-statement">
+        "Closeness should not require swiping right."
+      </p>
+
+      <p>
+        We built Closer Friend on a single conviction: <strong>human connection is a basic need</strong>, not a luxury, not a romantic pursuit, not something to feel embarrassed about wanting. It is simply what people need to feel alive and supported.
+      </p>
+      <p>
+        The world has dating apps for romance, LinkedIn for career, and social media for performance. But there was <strong>no honest place</strong> for someone who just wanted a friend to have chai with, someone to walk in the park with, someone to talk to after a long day. We built that place.
+      </p>
+      <p>
+        Our motto is not a tagline — it is how we make every decision. Every feature, every policy, every companion we approve is asked: <strong>does this make connection more real?</strong> If no, it does not belong here.
+      </p>
+    </div>
+
+    <div class="moto-pillars">
+      <div class="pillar">
+        <span class="pillar-icon">🤝</span>
+        <div class="pillar-content">
+          <h4>Platonic, not transactional</h4>
+          <p>We are not a dating app. We are not a gig economy service. We are a place where two people meet as equals and choose to spend time together.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-icon">🧭</span>
+        <div class="pillar-content">
+          <h4>Human-first technology</h4>
+          <p>Technology here is a bridge, not the destination. We use it to help you find the right person, then we get out of the way so the real magic happens offline.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-icon">🔒</span>
+        <div class="pillar-content">
+          <h4>Privacy & safety without compromise</h4>
+          <p>We verify every companion by hand. Contact details stay hidden until you are logged in and verified. Safety is not a feature — it is the foundation.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <span class="pillar-icon">🫂</span>
+        <div class="pillar-content">
+          <h4>No shame in wanting company</h4>
+          <p>Wanting a companion is not a weakness. It is honesty. We built a space where that honesty is welcomed, never judged, and always respected.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO BAND -->
+<div class="manifesto-band">
+  <div class="manifesto-inner">
+    <blockquote>
+      "Loneliness is not a personal failure. It is a gap between people who want to connect and a world that makes it harder every day. We built Closer Friend to close that gap."
+    </blockquote>
+    <cite>— Aryan Sharma, Founder</cite>
+  </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-row">
+  <div class="stat-block">
+    <span class="stat-num">500+</span>
+    <span class="stat-label">Verified Companions</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-num">20+</span>
+    <span class="stat-label">Cities Across India</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-num">2K+</span>
+    <span class="stat-label">Meetups Completed</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-num">100%</span>
+    <span class="stat-label">Manual Verification</span>
+  </div>
+</div>
+
+<!-- WHY WE EXIST -->
+<section class="why-section">
+  <div class="why-header">
+    <p class="section-tag">Why we exist</p>
+    <h2 class="section-title">The problem we are <em>solving</em></h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <span class="why-num">01</span>
+      <h3 class="why-title">Cities are lonely</h3>
+      <p class="why-desc">Urban India has exploded. People move to new cities for work, study, and opportunity — and find themselves surrounded by millions of strangers with no easy way to make a single friend.</p>
+    </div>
+    <div class="why-card">
+      <span class="why-num">02</span>
+      <h3 class="why-title">Existing apps miss the point</h3>
+      <p class="why-desc">Dating apps assume you want romance. Social media assumes you want an audience. Neither makes room for the simple, powerful thing of just having someone to spend an afternoon with.</p>
+    </div>
+    <div class="why-card">
+      <span class="why-num">03</span>
+      <h3 class="why-title">Connection should be safe</h3>
+      <p class="why-desc">Meeting strangers carries real risk, especially for women. We took that seriously from day one. Manual verification, privacy by default, and public meetup culture are not optional — they are core.</p>
+    </div>
+    <div class="why-card">
+      <span class="why-num">04</span>
+      <h3 class="why-title">Everyone deserves company</h3>
+      <p class="why-desc">The elderly. The newly moved. The introverted. The grieving. The person who just wants a walking partner. These people deserve to find company without explaining themselves.</p>
+    </div>
+    <div class="why-card">
+      <span class="why-num">05</span>
+      <h3 class="why-title">Real beats digital</h3>
+      <p class="why-desc">A text message is not the same as sitting across a table. A DM is not the same as a shared cup of chai. We believe deeply in the irreplaceable value of being physically present with another human being.</p>
+    </div>
+    <div class="why-card">
+      <span class="why-num">06</span>
+      <h3 class="why-title">India deserves this</h3>
+      <p class="why-desc">We are built for India, from Lucknow. We understand our culture — the warmth, the chai, the importance of community. This is not a foreign concept pasted here. It grew here.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STORY TIMELINE -->
+<section class="story-section">
+  <div class="story-header">
+    <p class="story-tag">How we got here</p>
+    <h2 class="section-title" style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:400;">The <em style="font-style:italic;color:var(--accent)">journey</em> so far</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">2023 — The Idea</p>
+      <h3 class="timeline-heading">A problem worth solving</h3>
+      <p class="timeline-text">Our founder moved to a new city and realised how hard it was to find genuine company without romantic pressure. The idea for Closer Friend was born over a solo chai at a Lucknow cafe.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">2024 — First Version</p>
+      <h3 class="timeline-heading">Going live with 10 companions</h3>
+      <p class="timeline-text">We launched with 10 hand-picked companions in Lucknow. Within the first month, over 50 meetups had taken place. The feedback was overwhelmingly positive and told us we had found something real.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">2024 — Expansion</p>
+      <h3 class="timeline-heading">Growing across UP and beyond</h3>
+      <p class="timeline-text">We expanded to Kanpur, Delhi, Mumbai, and Pune. The companion community grew to over 200 verified profiles. We introduced the booking system and full admin verification flow.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <p class="timeline-year">2025 — Today</p>
+      <h3 class="timeline-heading">500+ companions, 20+ cities</h3>
+      <p class="timeline-text">Closer Friend now serves thousands of users across India. Every companion is verified, every meetup is voluntary, and every connection is genuine. And we are just getting started.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team-section">
+  <div class="team-inner">
+    <p class="section-tag" style="justify-content:flex-start;">The people behind it</p>
+    <h2 class="section-title" style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:400;margin-bottom:0;">Meet the <em style="font-style:italic;color:var(--accent)">team</em></h2>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">🧑</div>
+        <h3 class="team-name">Aryan Sharma</h3>
+        <p class="team-role">Founder & CEO</p>
+        <p class="team-bio">Built the first version of Closer Friend after feeling the weight of city loneliness himself. Believes technology should bring people closer, not push them apart.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩</div>
+        <h3 class="team-name">Priya Mehta</h3>
+        <p class="team-role">Head of Companions</p>
+        <p class="team-bio">Personally verifies and onboards every companion. Former social worker with a deep passion for community building and genuine human connection.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">🧑‍💻</div>
+        <h3 class="team-name">Rohan Das</h3>
+        <p class="team-role">Lead Developer</p>
+        <p class="team-bio">Builds and maintains the platform. Obsessed with clean code, fast pages, and making sure every user has a seamless experience from browse to booking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Good company is <em>closer</em> than you think</h2>
+  <p class="cta-desc">Thousands of real people across India are already making genuine connections through Closer Friend. No romance, no pressure, no judgment. Just good company.</p>
+  <a href="/companions" class="btn-primary">Browse Companions</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="/" class="footer-logo">Closer Friend</a>
+  <ul class="footer-links">
+    <li><a href="/companions">Companions</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/login">Login</a></li>
+    <li><a href="/signup">Sign Up</a></li>
+  </ul>
+  <span class="footer-copy">© 2025 Closer Friend</span>
+</footer>
+
+</body>
+</html>
